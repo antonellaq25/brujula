@@ -12,6 +12,8 @@ npm start
 
 Instala las dependencias, compila el cliente y abre todo en <http://localhost:3000>. Los datos se guardan en `datos/brujula.db`. Si el puerto está ocupado: `PUERTO=3001 npm start`.
 
+Solo responde en tu computadora, porque no hay contraseñas. Con `ANFITRION=0.0.0.0 npm start` se abre a la red: cualquiera conectado a ella podrá ver y borrar los datos.
+
 | Comando | Qué hace |
 | --- | --- |
 | `npm run dev` | Desarrollo con recarga: cliente en el puerto 5173, API en el 3000. Requiere `npm install` antes |
@@ -34,8 +36,8 @@ La respuesta sale de reglas que se pueden leer, en este orden:
 1. Sale más de lo que entra → **ajustar gastos**.
 2. Queda menos del 5 % de los ingresos → **mantenerse**.
 3. Hay deudas con interés alto → **pagar deudas**.
-4. El ahorro guardado no cubre 3 meses de gastos (6 si los ingresos varían) → **ahorrar**.
-5. El dinero hará falta en menos de un año → **ahorrar**.
+4. El ahorro guardado no cubre 3 meses de gastos (6 si los ingresos varían) → **ahorrar**. Si sobra dinero después de completarlo, también se reparte.
+5. El dinero hará falta en menos de un año, o falta el test de riesgo → **ahorrar**.
 6. En otro caso → **invertir**, repartido según el test de riesgo y los intereses.
 
 Si el mes anterior tuvo la misma recomendación y se cumplió, la app dice «mantente como vienes».
@@ -51,7 +53,7 @@ Si el mes anterior tuvo la misma recomendación y se cumplió, la app dice «man
 
 ## Qué quedó para después
 
-- Cuentas con contraseña. **Hoy cualquiera que abra la app ve todos los perfiles**: es para uso local.
+- Cuentas con contraseña. **Hoy quien use la computadora ve todos los perfiles**.
 - Editar y eliminar perfiles.
 - Productos financieros concretos por país, con tasas reales. Hoy se proponen tipos de producto.
 - Copiar el presupuesto del mes anterior y ver la evolución en un gráfico.
@@ -76,7 +78,7 @@ Si el mes anterior tuvo la misma recomendación y se cumplió, la app dice «man
 2. Abre «Modo demostración», al final de la página, y marca «Hacer que el servidor falle».
 3. Marca «Cumplí el plan». La casilla cambia al instante, el servidor responde 500 un segundo después, la casilla vuelve atrás y aparece el aviso.
 
-La casilla de demostración envía la cabecera `x-simular-fallo: 1`. Con `SIMULAR_FALLOS=no npm start` el servidor la ignora. También puedes apagar el servidor y marcar el plan.
+La casilla de demostración envía la cabecera `x-simular-fallo: 1`. Con `SIMULAR_FALLOS=no npm start` el servidor la ignora. También puedes apagar el servidor y marcar el plan: la app avisa de que no pudo confirmar el cambio y ofrece reintentar.
 
 ### Saltarse el formulario en el punto 2
 
@@ -91,6 +93,7 @@ Responde 400 con `El nombre necesita al menos 2 letras.`, el mismo texto que mue
 - **La validación vive en un paquete compartido.** Cliente y servidor importan el mismo esquema de Zod y la misma función que lo convierte en mensajes. El cliente también valida las respuestas, para que los tipos sean ciertos.
 - **La recomendación se calcula, no se guarda.** Depende del test de riesgo y del mes anterior: guardarla obligaría a actualizarla cada vez que cambian. Por eso el filtro se aplica en memoria, algo razonable con 12 presupuestos por año y perfil.
 - **El cambio optimista es una capa encima de los datos del servidor.** Revertir es quitar la capa. Un fallo en una fila no afecta a otra, y un segundo clic en la misma fila se ignora mientras se guarda.
+- **«Cumplí el plan» se refiere a un plan concreto.** Si al editar el mes o repetir el test cambia la recomendación, la marca se quita. Los dos cambios se guardan en una misma transacción.
 - **Cancelar no basta contra las respuestas viejas.** Una respuesta que ya llegó no se puede cancelar, así que además se descarta todo resultado que no sea de la última consulta. Las pruebas ignoran la cancelación a propósito.
 - **Sin librería de datos.** TanStack Query resolvería los puntos 3 y 5. Con solo tres consultas preferí dos hooks pequeños. Con más pantallas la usaría.
 - **SQLite incluido en Node.** No hay que instalar ni levantar otra base. Node lo marca como experimental y muestra un aviso al arrancar.

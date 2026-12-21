@@ -60,7 +60,7 @@ Cada mes aparece en un recuadro con la recomendación, el motivo y un resumen de
 | Ahorrar | Te falta ahorro para imprevistos, o necesitarás el dinero pronto |
 | Invertir | Tienes margen y tu ahorro para imprevistos está completo |
 
-Cuando sigas el plan, marca «Cumplí el plan». Si al mes siguiente la recomendación es la misma, verás «Mantente como vienes».
+Cuando sigas el plan, marca «Cumplí el plan». Si después cambias el presupuesto o el test y la recomendación pasa a ser otra, la marca se quita. Si al mes siguiente la recomendación es la misma, verás «Mantente como vienes».
 
 ## Buscar un mes
 
@@ -88,6 +88,7 @@ Avanza con Tab y retrocede con Mayús + Tab. Un borde grueso muestra dónde est�
 | «Escribe un número entero…» en rojo | Quita los centavos y las letras. Si no hay nada que anotar, pon 0 |
 | «Ya tienes un presupuesto para ese mes» | Vuelve a la lista y edita el que existe, o elige otro mes |
 | «No se guardó el cambio y lo dejamos como estaba» | Vuelve a marcar la casilla. Si también está marcado «Modo demostración», desmárcalo |
+| «No pudimos confirmar el cambio» | Se cortó la conexión. Pulsa «Reintentar» si aparece y mira si la casilla quedó marcada |
 | «No pudimos conectar con el servidor» | La app está apagada. Pide que la enciendan y pulsa «Reintentar» |
 | «Las recomendaciones son provisionales» | Te falta el test de riesgo. Hazlo para que se ajusten a ti |
 | «Ningún presupuesto coincide con estos filtros» | Pulsa «Quitar filtros» |
