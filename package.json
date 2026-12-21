@@ -12,16 +12,20 @@
   ],
   "scripts": {
     "prestart": "npm install --no-audit --no-fund && npm run build",
-    "start": "npm run start -w servidor",
+    "start": "npm run start:servidor",
     "build": "npm run build -w cliente",
     "dev": "concurrently -k -n api,web \"npm run dev -w servidor\" \"npm run dev -w cliente\"",
     "tipos": "tsc -p compartido && tsc -p servidor && tsc -p cliente && tsc -p e2e",
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "playwright test",
-    "verificar": "npm run tipos && npm run lint && npm test && npm run e2e"
+    "verificar": "npm run tipos && npm run lint && npm test && npm run e2e",
+    "start:servidor": "npm run start -w servidor",
+    "e2e:instalar": "playwright install chromium",
+    "capturas": "CAPTURAS=si playwright test capturas"
   },
   "devDependencies": {
+    "@brujula/compartido": "^0.1.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@testing-library/react": "^16.3.3",
