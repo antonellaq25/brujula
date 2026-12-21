@@ -1,0 +1,131 @@
+:root {
+  color-scheme: light;
+  --tinta: #14232b;
+  --tenue: #4d5f68;
+  --fondo: #e9eff0;
+  --papel: #fff;
+  --linea: #c3d0d3;
+  --borde-campo: #6b7f87;
+  --principal: #0b4f5c;
+  --principal-fuerte: #07363f;
+  --error: #a8201a;
+  --fijos: #37546d;
+  --variables: #7fa1b5;
+  --deudas: #c0563b;
+  --libre: #e3a72f;
+  --titulares: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font: 1rem/1.55 system-ui, sans-serif;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+h1, h2, h3, .marca, .decision { font-family: var(--titulares); line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+h2 { font-size: 1.3rem; margin: 0 0 0.75rem; }
+h3 { font-size: 1.15rem; margin: 0; }
+h3::first-letter { text-transform: uppercase; }
+p { margin: 0 0 0.75rem; max-width: 68ch; }
+a { color: var(--principal); }
+
+/* Foco visible en todo lo que se puede usar con teclado. */
+:focus-visible { outline: 3px solid var(--principal-fuerte); outline-offset: 3px; border-radius: 4px; }
+h1:focus-visible, h2:focus-visible { outline-width: 2px; }
+
+.saltar { position: absolute; left: 1rem; top: -4rem; background: var(--papel); padding: 0.6rem 1rem; z-index: 10; }
+.saltar:focus { top: 0.5rem; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.marca, main, .pie, .navegacion { width: min(100% - 2rem, 60rem); margin-inline: auto; }
+.marca { padding: 1.1rem 0; font-size: 1.35rem; font-weight: 750; }
+.marca a { color: var(--principal-fuerte); text-decoration: none; }
+main { padding: 1.5rem 0 3rem; }
+.pie { padding: 1rem 0 5rem; border-top: 1px solid var(--linea); color: var(--tenue); font-size: 0.9rem; }
+.estrecho { max-width: 38rem; }
+main.estrecho { max-width: 38rem; }
+.entrada { font-size: 1.15rem; color: var(--tenue); }
+main section { margin-top: 2rem; }
+
+.navegacion { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 0.6rem 0; border-block: 1px solid var(--linea); }
+.navegacion .perfil-actual { font-weight: 700; margin-right: auto; overflow-wrap: anywhere; }
+.navegacion a { padding: 0.2rem 0; }
+.navegacion a[aria-current='page'] { color: var(--tinta); font-weight: 700; text-decoration-thickness: 3px; }
+
+.boton { display: inline-block; font: inherit; font-weight: 650; padding: 0.65rem 1.15rem; border: 2px solid var(--principal); border-radius: 8px; background: var(--principal); color: #fff; text-decoration: none; cursor: pointer; }
+.boton:hover { background: var(--principal-fuerte); border-color: var(--principal-fuerte); }
+.boton.secundario { background: transparent; color: var(--principal); }
+.boton.secundario:hover { background: #d8e4e6; }
+.boton.peligro { background: var(--error); border-color: var(--error); }
+.boton-texto { font: inherit; background: none; border: 0; padding: 0.35rem 0.2rem; color: var(--principal); text-decoration: underline; cursor: pointer; }
+.boton-texto.peligro { color: var(--error); }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+
+form { display: grid; gap: 1.35rem; justify-items: start; margin-top: 1.25rem; }
+.campo { border: 0; margin: 0; padding: 0; width: 100%; min-width: 0; }
+.campo label:not(.opcion), .campo legend { display: block; font-weight: 650; padding: 0; margin-bottom: 0.3rem; }
+.campo input:not([type='radio'], [type='checkbox']), .campo select { width: 100%; font: inherit; color: inherit; min-height: 2.9rem; padding: 0.55rem 0.7rem; border: 1px solid var(--borde-campo); border-radius: 8px; background: var(--papel); }
+.campo [aria-invalid='true'] { border: 2px solid var(--error); }
+.ayuda { color: var(--tenue); font-size: 0.9rem; margin: 0.3rem 0 0; }
+.error-campo { color: var(--error); font-weight: 600; margin: 0.3rem 0 0; }
+.opciones { display: grid; gap: 0.15rem; margin-top: 0.4rem; }
+.opcion { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; cursor: pointer; }
+.opcion input { width: 1.2rem; height: 1.2rem; flex: none; margin: 0; accent-color: var(--principal); }
+
+.perfiles { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+.perfiles li { border-bottom: 1px solid var(--linea); }
+.perfiles a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.85rem 0.25rem; font-weight: 650; overflow-wrap: anywhere; }
+.perfiles span { color: var(--tenue); font-weight: 400; }
+
+.cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.cabecera h1 { margin: 0; }
+.filtros { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+.provisional { margin-top: 1rem; padding: 0.75rem 1rem; background: #fbeecb; border-radius: 8px; max-width: none; }
+.conteo { color: var(--tenue); }
+
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+[aria-busy='true'] > .lista { opacity: 0.6; }
+.tarjeta { background: var(--papel); border-radius: 12px; padding: 1.25rem; }
+.tarjeta header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; }
+.tarjeta .decision { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.decision-ajustar .decision { color: var(--error); }
+.barra { display: flex; gap: 2px; height: 0.8rem; margin: 0.9rem 0 0.7rem; border-radius: 4px; overflow: hidden; background: var(--fondo); }
+.barra span { flex-basis: 0; min-width: 3px; }
+.barra .fijos, .partes .fijos dt::before { background: var(--fijos); }
+.barra .variables, .partes .variables dt::before { background: var(--variables); }
+.barra .deudas, .partes .deudas dt::before { background: var(--deudas); }
+.barra .libre, .partes .libre dt::before { background: var(--libre); }
+.partes { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 0 0 1rem; }
+.partes dt { font-size: 0.85rem; color: var(--tenue); }
+.partes [class] dt::before { content: ''; display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 2px; margin-right: 0.35rem; }
+.partes dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.sigue-igual { font-weight: 650; color: var(--principal); }
+.nota { color: var(--tenue); overflow-wrap: anywhere; }
+summary { cursor: pointer; color: var(--principal); font-weight: 600; padding: 0.25rem 0; }
+.alternativas { margin: 0.5rem 0; padding-left: 1.2rem; display: grid; gap: 0.6rem; }
+.alternativas span { display: block; color: var(--tenue); }
+.tarjeta footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid var(--linea); }
+.tarjeta footer .opcion { margin-right: auto; }
+
+.paginas { display: flex; gap: 1.25rem; justify-content: center; margin-top: 1.5rem; }
+.demo { margin-top: 2.5rem; font-size: 0.95rem; }
+
+.estado { padding: 1.5rem; background: var(--papel); border-radius: 12px; max-width: none; }
+.estado-error { border: 2px solid var(--error); }
+.girador { display: inline-block; width: 1em; height: 1em; margin-right: 0.6rem; vertical-align: -0.12em; border: 2px solid var(--linea); border-top-color: var(--principal); border-radius: 50%; animation: girar 0.8s linear infinite; }
+@keyframes girar { to { rotate: 1turn; } }
+
+.avisos { position: fixed; inset: auto 1rem 1rem; display: grid; justify-items: center; pointer-events: none; }
+.aviso { pointer-events: auto; display: flex; align-items: center; gap: 1rem; max-width: 40rem; padding: 0.8rem 1.1rem; border-radius: 10px; background: var(--principal-fuerte); color: #fff; }
+.aviso-error { background: var(--error); }
+.aviso .boton-texto { color: #fff; }
+.aviso :focus-visible { outline-color: #fff; }
+
+dialog { border: 0; border-radius: 12px; padding: 1.5rem; width: min(28rem, 100% - 2rem); color: inherit; }
+dialog::backdrop { background: rgb(7 54 63 / 0.55); }
+
+@media (max-width: 40rem) {
+  .filtros { grid-template-columns: 1fr 1fr; }
+  .filtros > :first-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .girador { animation: none; } }
