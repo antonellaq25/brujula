@@ -220,7 +220,6 @@ export function Listado() {
           eliminar={async () => {
             await api.eliminarPresupuesto(perfil.id, porEliminar.id);
             avisar('exito', `Presupuesto de ${nombreDeMes(porEliminar.mes)} eliminado.`);
-            setPorEliminar(null);
             recargar();
           }}
         />

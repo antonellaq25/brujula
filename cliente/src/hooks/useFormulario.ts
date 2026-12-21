@@ -1,5 +1,5 @@
 import { erroresPorCampo } from '@brujula/compartido';
-import { useRef, useState, type SyntheticEvent } from 'react';
+import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import type { z } from 'zod';
 import { ErrorDeApi, mensajeDe } from '../api/pedir.ts';
 
@@ -13,13 +13,11 @@ export function useFormulario<T extends z.ZodType>(esquema: T, enviar: (datos: z
   const [enviando, setEnviando] = useState(false);
   const formulario = useRef<HTMLFormElement>(null);
 
-  const mostrar = (campos: Record<string, string>) => {
-    setErrores(campos);
-    // Espera a que React pinte los mensajes; así el lector de pantalla los lee al enfocar.
-    requestAnimationFrame(() => {
-      formulario.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido] input')?.focus();
-    });
-  };
+  // En un efecto, no al llamar a setErrores: el campo se marca como inválido cuando React ya pintó.
+  useEffect(() => {
+    if (Object.keys(errores).length === 0) return;
+    formulario.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido] input')?.focus();
+  }, [errores]);
 
   const alEnviar = async (evento: SyntheticEvent, datos: unknown) => {
     evento.preventDefault();
@@ -27,7 +25,7 @@ export function useFormulario<T extends z.ZodType>(esquema: T, enviar: (datos: z
     setErrorGeneral(null);
     const resultado = esquema.safeParse(datos);
     if (!resultado.success) {
-      mostrar(erroresPorCampo(resultado.error));
+      setErrores(erroresPorCampo(resultado.error));
       return;
     }
     setErrores({});
@@ -35,7 +33,7 @@ export function useFormulario<T extends z.ZodType>(esquema: T, enviar: (datos: z
     try {
       await enviar(resultado.data);
     } catch (error) {
-      if (error instanceof ErrorDeApi && Object.keys(error.campos).length > 0) mostrar(error.campos);
+      if (error instanceof ErrorDeApi && Object.keys(error.campos).length > 0) setErrores(error.campos);
       else setErrorGeneral(mensajeDe(error));
     } finally {
       setEnviando(false);

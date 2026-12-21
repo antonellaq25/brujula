@@ -14,11 +14,7 @@ export function DialogoEliminar({ mes, eliminar, alCerrar }: Props) {
   const [eliminando, setEliminando] = useState(false);
 
   useEffect(() => {
-    const dialogo = ref.current;
-    dialogo?.showModal();
-    return () => {
-      dialogo?.close();
-    };
+    if (!ref.current?.open) ref.current?.showModal();
   }, []);
 
   const confirmar = async () => {
@@ -27,6 +23,8 @@ export function DialogoEliminar({ mes, eliminar, alCerrar }: Props) {
     setError(null);
     try {
       await eliminar();
+      // Cerrar antes de desmontar: así el navegador devuelve el foco a la lista.
+      ref.current?.close();
     } catch (e) {
       setError(mensajeDe(e));
       setEliminando(false);
