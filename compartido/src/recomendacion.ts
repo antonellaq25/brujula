@@ -155,6 +155,11 @@ function decidir(p: Presupuesto, riesgo: Riesgo | null, moneda: Moneda, metaFond
   };
 }
 
+/** '2026-03' → 'marzo de 2026'. En UTC para que la zona horaria no cambie el mes. */
+export function nombreDeMes(mes: string): string {
+  return new Intl.DateTimeFormat('es', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${mes}-01T00:00:00Z`));
+}
+
 export function mesAnterior(mes: string): string {
   const [anio = 0, numero = 0] = mes.split('-').map(Number);
   return numero === 1 ? `${anio - 1}-12` : `${anio}-${String(numero - 1).padStart(2, '0')}`;
