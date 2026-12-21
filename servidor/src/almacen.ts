@@ -135,6 +135,19 @@ export function crearAlmacen(ruta: string) {
     eliminarPresupuesto: (perfilId: string, id: string): boolean =>
       db.prepare('DELETE FROM presupuestos WHERE id = ? AND perfilId = ?').run(id, perfilId).changes > 0,
 
+    /** Todo o nada: si `accion` falla, no queda ningún cambio a medias. */
+    transaccion: <T>(accion: () => T): T => {
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const resultado = accion();
+        db.exec('COMMIT');
+        return resultado;
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
+
     cerrar: (): void => {
       db.close();
     },

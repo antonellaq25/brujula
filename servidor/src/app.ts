@@ -10,8 +10,10 @@ import {
   esquemaPerfilNuevo,
   esquemaPresupuestoNuevo,
   esquemaRiesgo,
+  recomendar,
   type ErrorApi,
   type Perfil,
+  type Presupuesto,
 } from '@brujula/compartido';
 import { MesRepetidoError, type Almacen } from './almacen.ts';
 import { evaluarTodos, filtrarYPaginar } from './listado.ts';
@@ -43,6 +45,9 @@ function validar<T extends z.ZodType>(esquema: T, datos: unknown): z.infer<T> {
 const mesRepetido = () =>
   new ErrorHttp(409, 'Revisa los campos marcados.', { mes: 'Ya tienes un presupuesto para ese mes. Edítalo o elige otro.' });
 
+const decisionDe = (presupuesto: Presupuesto, perfil: Perfil) =>
+  recomendar(presupuesto, perfil.riesgo, perfil.moneda, null).decision;
+
 export function crearApp({ almacen, simularFallos = false, estaticos }: Opciones): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -72,8 +77,16 @@ export function crearApp({ almacen, simularFallos = false, estaticos }: Opciones
 
   app.put('/api/perfiles/:perfilId/riesgo', (req, res) => {
     const perfil = perfilO404(req.params.perfilId);
-    almacen.guardarRiesgo(perfil.id, validar(esquemaRiesgo, req.body));
-    res.status(perfil.riesgo ? 200 : 201).json(perfilO404(perfil.id));
+    const riesgo = validar(esquemaRiesgo, req.body);
+    const actualizado: Perfil = { ...perfil, riesgo };
+    almacen.transaccion(() => {
+      almacen.guardarRiesgo(perfil.id, riesgo);
+      // «Cumplí el plan» se refiere a un plan concreto: si la recomendación cambia, la marca ya no vale.
+      for (const p of almacen.listarPresupuestos(perfil.id)) {
+        if (p.cumplido && decisionDe(p, perfil) !== decisionDe(p, actualizado)) almacen.marcarCumplido(perfil.id, p.id, false);
+      }
+    });
+    res.status(perfil.riesgo ? 200 : 201).json(actualizado);
   });
 
   app.get('/api/perfiles/:perfilId/presupuestos', (req, res) => {
@@ -92,8 +105,16 @@ export function crearApp({ almacen, simularFallos = false, estaticos }: Opciones
   });
 
   app.put('/api/perfiles/:perfilId/presupuestos/:id', (req, res) => {
+    const { perfilId, id } = req.params;
+    const perfil = perfilO404(perfilId);
     const datos = validar(esquemaPresupuestoNuevo, req.body);
-    res.json(existe(almacen.actualizarPresupuesto(req.params.perfilId, req.params.id, datos)));
+    const guardado = almacen.transaccion(() => {
+      const previo = existe(almacen.obtenerPresupuesto(perfilId, id));
+      const nuevo = existe(almacen.actualizarPresupuesto(perfilId, id, datos));
+      const cambiaElPlan = decisionDe(previo, perfil) !== decisionDe(nuevo, perfil);
+      return nuevo.cumplido && cambiaElPlan ? existe(almacen.marcarCumplido(perfilId, id, false)) : nuevo;
+    });
+    res.json(guardado);
   });
 
   app.patch('/api/perfiles/:perfilId/presupuestos/:id/cumplido', async (req, res) => {

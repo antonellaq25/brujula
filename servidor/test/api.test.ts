@@ -94,6 +94,34 @@ describe('presupuestos', () => {
   });
 });
 
+describe('«Cumplí el plan» vale para el plan que se cumplió', () => {
+  const riesgo = { horizonte: 'mas_7', reaccion: 'esperar', experiencia: 'algo', ingresos: 'estables', intereses: [] };
+  const cumplidos = async () => (await listar('?estado=cumplido')).total;
+  const crearCumplido = async () => {
+    await request(app).put(`${base}/riesgo`).send(riesgo).expect(201);
+    const { id } = await crear({ fondoEmergencia: 5000 });
+    await request(app).patch(`${base}/presupuestos/${id}/cumplido`).send({ cumplido: true }).expect(200);
+    return `${base}/presupuestos/${id}`;
+  };
+
+  it('editar el presupuesto quita la marca solo si cambia la recomendación', async () => {
+    const ruta = await crearCumplido();
+    await request(app).put(ruta).send({ ...valido, fondoEmergencia: 5000, nota: 'otra' }).expect(200);
+    expect(await cumplidos()).toBe(1);
+    const res = await request(app).put(ruta).send({ ...valido, fondoEmergencia: 0 }).expect(200);
+    expect(esquemaPresupuesto.parse(res.body).cumplido).toBe(false);
+    expect(await cumplidos()).toBe(0);
+  });
+
+  it('repetir el test de riesgo quita la marca solo si cambia la recomendación', async () => {
+    await crearCumplido();
+    await request(app).put(`${base}/riesgo`).send({ ...riesgo, experiencia: 'bastante' }).expect(200);
+    expect(await cumplidos()).toBe(1);
+    await request(app).put(`${base}/riesgo`).send({ ...riesgo, horizonte: 'menos_1' }).expect(200);
+    expect(await cumplidos()).toBe(0);
+  });
+});
+
 describe('listado', () => {
   it('filtra por texto sin acentos, por decisión y por estado', async () => {
     await crear({ mes: '2026-01', nota: 'Pagamos el colegio y la excursión' });
