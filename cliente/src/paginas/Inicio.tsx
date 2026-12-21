@@ -1,6 +1,6 @@
 import { esquemaPerfilNuevo, MONEDAS } from '@brujula/compartido';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { CampoSelector, CampoTexto } from '../componentes/Campos.tsx';
 import { Cargando, ErrorConReintento } from '../componentes/Estados.tsx';
@@ -11,13 +11,12 @@ import { useFormulario } from '../hooks/useFormulario.ts';
 const NOMBRES_MONEDA = new Intl.DisplayNames('es', { type: 'currency' });
 
 export function Inicio() {
-  const navegar = useNavigate();
   const perfiles = useConsulta(api.listarPerfiles);
   const [nombre, setNombre] = useState('');
   const [moneda, setMoneda] = useState('');
   const f = useFormulario(esquemaPerfilNuevo, async (datos) => {
     const perfil = await api.crearPerfil(datos);
-    await navegar(`/perfiles/${perfil.id}/riesgo`);
+    return `/perfiles/${perfil.id}/riesgo`;
   });
 
   return (

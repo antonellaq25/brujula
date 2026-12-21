@@ -1,6 +1,5 @@
 import { esquemaRiesgo, nivelDeRiesgo } from '@brujula/compartido';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useAvisar } from '../componentes/Avisos.tsx';
 import { CampoOpciones } from '../componentes/Campos.tsx';
@@ -56,7 +55,6 @@ const INTERESES = [
 
 export function TestRiesgo() {
   const { perfil, guardarPerfil } = usePerfil();
-  const navegar = useNavigate();
   const avisar = useAvisar();
   const [respuestas, setRespuestas] = useState<Record<string, string>>(() => {
     if (!perfil.riesgo) return {};
@@ -69,7 +67,7 @@ export function TestRiesgo() {
     const actualizado = await api.guardarRiesgo(perfil.id, riesgo);
     guardarPerfil(actualizado);
     avisar('exito', `Test guardado. Tu perfil de riesgo es ${nivelDeRiesgo(riesgo)}.`);
-    await navegar(`/perfiles/${perfil.id}`);
+    return `/perfiles/${perfil.id}`;
   });
 
   return (

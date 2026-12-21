@@ -14,18 +14,40 @@ export function Buscador({ valor, alBuscar }: Props) {
   const reloj = useRef<ReturnType<typeof setTimeout>>(undefined);
   // El temporizador usa siempre la función más nueva; si no, borraría un filtro elegido durante la pausa.
   const ultimoAlBuscar = useRef(alBuscar);
+  const valorActual = useRef(valor);
   useEffect(() => {
     ultimoAlBuscar.current = alBuscar;
-  }, [alBuscar]);
+    valorActual.current = valor;
+  }, [alBuscar, valor]);
+
+  // Búsquedas que este campo mandó a la URL y que todavía no han vuelto en `valor`.
+  const enviadas = useRef<string[]>([]);
 
   useEffect(() => {
+    const eco = enviadas.current.indexOf(valor);
+    if (eco >= 0) {
+      // Es nuestro propio cambio: la persona pudo seguir escribiendo, así que el texto no se toca.
+      enviadas.current.splice(0, eco + 1);
+      return;
+    }
+    enviadas.current = [];
     clearTimeout(reloj.current);
-    // Se compara sin espacios para no borrar el que la persona acaba de escribir entre dos palabras.
     setTexto((actual) => (actual.trim() === valor ? actual : valor));
-    return () => {
-      clearTimeout(reloj.current);
-    };
   }, [valor]);
+
+  useEffect(
+    () => () => {
+      clearTimeout(reloj.current);
+    },
+    [],
+  );
+
+  const buscar = (nuevo: string) => {
+    // Volver al mismo texto antes de la pausa no es una búsqueda nueva.
+    if (nuevo === (enviadas.current.at(-1) ?? valorActual.current)) return;
+    enviadas.current.push(nuevo);
+    ultimoAlBuscar.current(nuevo);
+  };
 
   return (
     <div className="campo">
@@ -41,7 +63,7 @@ export function Buscador({ valor, alBuscar }: Props) {
           setTexto(nuevo);
           clearTimeout(reloj.current);
           reloj.current = setTimeout(() => {
-            ultimoAlBuscar.current(nuevo.trim());
+            buscar(nuevo.trim());
           }, PAUSA_MS);
         }}
       />

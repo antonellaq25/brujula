@@ -32,7 +32,18 @@ export function DialogoEliminar({ mes, eliminar, alCerrar }: Props) {
   };
 
   return (
-    <dialog ref={ref} aria-labelledby="titulo-eliminar" onClose={alCerrar}>
+    <dialog
+      ref={ref}
+      aria-labelledby="titulo-eliminar"
+      onClose={alCerrar}
+      onKeyDown={(e) => {
+        // El borrado ya se envió: cerrar ahora haría creer que se canceló.
+        if (eliminando && e.key === 'Escape') e.preventDefault();
+      }}
+      onCancel={(e) => {
+        if (eliminando) e.preventDefault();
+      }}
+    >
       <h2 id="titulo-eliminar">¿Eliminar el presupuesto de {mes}?</h2>
       <p>No se puede deshacer.</p>
       {error && (
@@ -41,7 +52,7 @@ export function DialogoEliminar({ mes, eliminar, alCerrar }: Props) {
         </p>
       )}
       <div className="acciones">
-        <button type="button" className="boton secundario" onClick={() => ref.current?.close()}>
+        <button type="button" className="boton secundario" disabled={eliminando} onClick={() => ref.current?.close()}>
           Cancelar
         </button>
         <button type="button" className="boton peligro" onClick={() => void confirmar()}>

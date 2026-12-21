@@ -57,6 +57,7 @@ main section { margin-top: 2rem; }
 .boton.secundario { background: transparent; color: var(--principal); }
 .boton.secundario:hover { background: #d8e4e6; }
 .boton.peligro { background: var(--error); border-color: var(--error); }
+.boton:disabled { opacity: 0.55; cursor: not-allowed; }
 .boton-texto { font: inherit; background: none; border: 0; padding: 0.35rem 0.2rem; color: var(--principal); text-decoration: underline; cursor: pointer; }
 .boton-texto.peligro { color: var(--error); }
 .acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }

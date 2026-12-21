@@ -12,8 +12,13 @@ interface ContextoPerfil {
 
 export const usePerfil = () => useOutletContext<ContextoPerfil>();
 
+/** La clave monta todo de nuevo al cambiar de perfil: nada de uno puede quedar en el otro. */
 export function PerfilLayout() {
   const { perfilId = '' } = useParams();
+  return <ContenidoPerfil key={perfilId} perfilId={perfilId} />;
+}
+
+function ContenidoPerfil({ perfilId }: { perfilId: string }) {
   const { datos, error, recargar, cambiar } = useConsulta(
     useCallback((signal: AbortSignal) => api.obtenerPerfil(perfilId, signal), [perfilId]),
   );

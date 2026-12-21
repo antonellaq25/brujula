@@ -2,7 +2,7 @@ import { DECISIONES, nombreDeMes, type Filtros, type Presupuesto } from '@brujul
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/index.ts';
-import { mensajeDe } from '../api/pedir.ts';
+import { ErrorDeApi, mensajeDe } from '../api/pedir.ts';
 import { useAvisar } from '../componentes/Avisos.tsx';
 import { Buscador } from '../componentes/Buscador.tsx';
 import { CampoSelector } from '../componentes/Campos.tsx';
@@ -50,9 +50,15 @@ export function Listado() {
     ),
     alFallar: useCallback(
       (_id: string, e: unknown) => {
-        avisar('error', `No se guardó el cambio y lo dejamos como estaba. ${mensajeDe(e)}`);
+        // Sin respuesta no se sabe si el servidor llegó a guardar. En todo caso, manda lo que él diga.
+        const sinRespuesta = e instanceof ErrorDeApi && e.estado === 0;
+        avisar(
+          'error',
+          `${sinRespuesta ? 'No pudimos confirmar el cambio.' : 'No se guardó el cambio y lo dejamos como estaba.'} ${mensajeDe(e)}`,
+        );
+        recargar();
       },
-      [avisar],
+      [avisar, recargar],
     ),
   });
 

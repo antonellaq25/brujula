@@ -1,6 +1,6 @@
 import { esquemaPresupuestoNuevo, nombreDeMes, type Presupuesto } from '@brujula/compartido';
 import { useCallback, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/index.ts';
 import { useAvisar } from '../componentes/Avisos.tsx';
 import { CampoTexto } from '../componentes/Campos.tsx';
@@ -50,7 +50,6 @@ export function EditarPresupuesto() {
 
 function Formulario({ inicial }: { inicial: Presupuesto | null }) {
   const { perfil } = usePerfil();
-  const navegar = useNavigate();
   const avisar = useAvisar();
   const [mes, setMes] = useState(inicial?.mes ?? '');
   const [montos, setMontos] = useState<Record<string, string>>(() =>
@@ -63,7 +62,7 @@ function Formulario({ inicial }: { inicial: Presupuesto | null }) {
     if (inicial) await api.actualizarPresupuesto(perfil.id, inicial.id, datos);
     else await api.crearPresupuesto(perfil.id, datos);
     avisar('exito', `Presupuesto de ${nombreDeMes(datos.mes)} guardado.`);
-    await navegar(`/perfiles/${perfil.id}`);
+    return `/perfiles/${perfil.id}`;
   });
 
   const datos = () => ({
@@ -103,9 +102,12 @@ function Formulario({ inicial }: { inicial: Presupuesto | null }) {
       {f.errorGeneral && <p className="error-campo" role="alert">{f.errorGeneral}</p>}
       <div className="acciones">
         <button className="boton">{f.enviando ? 'Guardando…' : 'Guardar presupuesto'}</button>
-        <Link className="boton secundario" to={`/perfiles/${perfil.id}`}>
-          Cancelar
-        </Link>
+        {/* Una vez enviado ya no se puede cancelar. */}
+        {!f.enviando && (
+          <Link className="boton secundario" to={`/perfiles/${perfil.id}`}>
+            Cancelar
+          </Link>
+        )}
       </div>
     </form>
   );
