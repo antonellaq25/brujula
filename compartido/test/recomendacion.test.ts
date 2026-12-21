@@ -41,9 +41,32 @@ describe('recomendar', () => {
     expect(decision({}, { ...riesgo, horizonte: 'menos_1' }).decision).toBe('ahorrar');
   });
 
-  it('sin test de riesgo usa la opción prudente y lo avisa', () => {
-    expect(decision({ fondoEmergencia: 9000 }, null)).toMatchObject({ decision: 'invertir', provisional: true });
+  it('sin test de riesgo no propone inversiones y lo avisa', () => {
+    expect(decision({ fondoEmergencia: 9000 }, null)).toMatchObject({ decision: 'ahorrar', montoSugerido: 500, provisional: true });
   });
+
+  it('reparte también lo que sobra después de completar el colchón', () => {
+    const r = decision({ fondoEmergencia: 4400 });
+    expect(r).toMatchObject({ decision: 'ahorrar', montoSugerido: 100, disponible: 500 });
+    expect(r.alternativas.reduce((suma, a) => suma + a.monto, 0)).toBe(500);
+    expect(r.motivo).toContain('400');
+  });
+
+  it('si lo que sobra también se ahorra, sugiere ahorrar todo', () => {
+    expect(decision({ fondoEmergencia: 4400 }, { ...riesgo, horizonte: 'menos_1' }).montoSugerido).toBe(500);
+  });
+
+  it('al ajustar, cubre todo lo que falta aunque no haya gastos variables', () => {
+    const r = decision({ gastosFijos: 3000, gastosVariables: 0 });
+    expect(r.alternativas).toEqual([expect.objectContaining({ monto: 1100 })]);
+  });
+
+  it.each([{ fondoEmergencia: 4499 }, { gastosFijos: 3000, gastosVariables: 0 }, { gastosVariables: 1200 }])(
+    'nunca muestra alternativas de 0 (%o)',
+    (cambios) => {
+      expect(decision(cambios).alternativas.every((a) => a.monto > 0)).toBe(true);
+    },
+  );
 
   it.each(['conservador', 'moderado', 'arriesgado'] as const)('las alternativas suman lo disponible (%s)', (nivel) => {
     const porNivel: Record<typeof nivel, Riesgo> = {

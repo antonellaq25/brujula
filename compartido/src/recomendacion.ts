@@ -44,24 +44,85 @@ export function calcularDisponible(
   return p.ingresos - p.gastosFijos - p.gastosVariables - p.cuotasDeuda;
 }
 
+type Alternativa = Recomendacion['alternativas'][number];
 type Decidido = Pick<Recomendacion, 'decision' | 'montoSugerido' | 'motivo' | 'alternativas'>;
+
+function alternativasDeAjuste(falta: number, gastosVariables: number): Alternativa[] {
+  const enVariables = Math.min(falta, gastosVariables);
+  return [
+    {
+      titulo: 'Recortar gastos variables',
+      detalle: 'Son los más fáciles de mover: salidas, suscripciones, compras no urgentes.',
+      monto: enVariables,
+    },
+    {
+      titulo: 'Revisar gastos fijos y cuotas',
+      detalle: 'Los gastos variables no alcanzan para cubrir la diferencia: renegocia contratos, servicios o plazos.',
+      monto: falta - enVariables,
+    },
+  ];
+}
+
+function alternativasDeColchon(aporte: number): Alternativa[] {
+  return [
+    {
+      titulo: 'Cuenta de ahorro que puedas usar en cualquier momento',
+      detalle: 'Para la parte que podrías necesitar de un día para otro.',
+      monto: Math.ceil(aporte / 2),
+    },
+    {
+      titulo: 'Depósito a plazo corto',
+      detalle: 'Suele pagar algo más a cambio de no tocar el dinero durante unas semanas.',
+      monto: Math.floor(aporte / 2),
+    },
+  ];
+}
+
+/** Sin test no sabemos cuándo hará falta el dinero, así que se trata como si fuera pronto. */
+const riesgoParaInvertir = (riesgo: Riesgo | null): Riesgo | null => (riesgo?.horizonte === 'menos_1' ? null : riesgo);
+
+/** Qué hacer con el dinero que no hace falta para el colchón. */
+function alternativasDeExcedente(monto: number, inversor: Riesgo | null): Alternativa[] {
+  if (!inversor) {
+    return [
+      {
+        titulo: 'Depósito a plazo que venza antes de que necesites el dinero',
+        detalle: 'Sabes desde el principio cuánto recibirás.',
+        monto,
+      },
+    ];
+  }
+  const nivel = nivelDeRiesgo(inversor);
+  const estable = Math.round(monto * PARTE_ESTABLE[nivel]);
+  const temas = inversor.intereses.map((i) => TEMAS[i]);
+  // El interés personal nunca desplaza a la diversificación: como mucho, un 20 % del total.
+  const tematico = temas.length > 0 && nivel !== 'conservador' ? Math.round(monto * 0.2) : 0;
+  return [
+    { titulo: 'Fondos de renta fija o bonos', detalle: 'La parte estable: se mueve menos y crece más despacio.', monto: estable },
+    {
+      titulo: 'Fondo diversificado de acciones',
+      detalle: 'La parte de crecimiento: reparte el dinero entre muchas empresas. Puede bajar durante años.',
+      monto: monto - estable - tematico,
+    },
+    {
+      titulo: `Fondo temático: ${temas.join(', ')}`,
+      detalle: 'Según tus intereses. Va en una parte pequeña porque depende de un solo sector.',
+      monto: tematico,
+    },
+  ];
+}
 
 function decidir(p: Presupuesto, riesgo: Riesgo | null, moneda: Moneda, metaFondo: number, meses: number): Decidido {
   const $ = (n: number) => formatearMonto(n, moneda);
   const disponible = calcularDisponible(p);
+  const inversor = riesgoParaInvertir(riesgo);
 
   if (disponible < 0) {
     return {
       decision: 'ajustar',
       montoSugerido: 0,
       motivo: `Este mes sale más dinero del que entra: faltan ${$(-disponible)}. Antes de ahorrar o invertir hay que cerrar esa diferencia.`,
-      alternativas: [
-        {
-          titulo: 'Recortar gastos variables',
-          detalle: 'Son los más fáciles de mover: salidas, suscripciones, compras no urgentes.',
-          monto: Math.min(-disponible, p.gastosVariables),
-        },
-      ],
+      alternativas: alternativasDeAjuste(-disponible, p.gastosVariables),
     };
   }
 
@@ -92,66 +153,37 @@ function decidir(p: Presupuesto, riesgo: Riesgo | null, moneda: Moneda, metaFond
   const falta = metaFondo - p.fondoEmergencia;
   if (falta > 0) {
     const aporte = Math.min(disponible, falta);
+    const resto = disponible - aporte;
+    const cierre =
+      resto === 0
+        ? 'Primero completa ese colchón.'
+        : inversor
+          ? `Primero complétalo con ${$(aporte)}; los otros ${$(resto)} ya puedes invertirlos.`
+          : `Primero complétalo con ${$(aporte)} y ahorra también los otros ${$(resto)}.`;
     return {
       decision: 'ahorrar',
-      montoSugerido: aporte,
-      motivo: `Tu ahorro guardado es de ${$(p.fondoEmergencia)} y conviene tener ${$(metaFondo)}, unos ${meses} meses de gastos. Primero completa ese colchón.`,
-      alternativas: [
-        {
-          titulo: 'Cuenta de ahorro que puedas usar en cualquier momento',
-          detalle: 'Para la parte que podrías necesitar de un día para otro.',
-          monto: Math.ceil(aporte / 2),
-        },
-        {
-          titulo: 'Depósito a plazo corto',
-          detalle: 'Suele pagar algo más a cambio de no tocar el dinero durante unas semanas.',
-          monto: Math.floor(aporte / 2),
-        },
-      ],
+      montoSugerido: inversor ? aporte : disponible,
+      motivo: `Tu ahorro guardado es de ${$(p.fondoEmergencia)} y conviene tener ${$(metaFondo)}, unos ${meses} meses de gastos. ${cierre}`,
+      alternativas: [...alternativasDeColchon(aporte), ...alternativasDeExcedente(resto, inversor)],
     };
   }
 
-  if (riesgo?.horizonte === 'menos_1') {
+  if (!inversor) {
     return {
       decision: 'ahorrar',
       montoSugerido: disponible,
-      motivo: `Ya tienes tu colchón, pero necesitarás el dinero en menos de un año. Es poco tiempo para recuperarte si una inversión baja.`,
-      alternativas: [
-        {
-          titulo: 'Depósito a plazo que venza antes de tu fecha',
-          detalle: 'Sabes desde el principio cuánto recibirás.',
-          monto: disponible,
-        },
-      ],
+      motivo: riesgo
+        ? 'Ya tienes tu colchón, pero necesitarás el dinero en menos de un año. Es poco tiempo para recuperarte si una inversión baja.'
+        : 'Ya tienes tu colchón, pero todavía no sabemos cuándo necesitarás el dinero. Hasta que hagas el test de riesgo, lo prudente es ahorrarlo.',
+      alternativas: alternativasDeExcedente(disponible, inversor),
     };
   }
-
-  const nivel = riesgo ? nivelDeRiesgo(riesgo) : 'conservador';
-  const estable = Math.round(disponible * PARTE_ESTABLE[nivel]);
-  const crecimiento = disponible - estable;
-  const temas = riesgo?.intereses.map((i) => TEMAS[i]) ?? [];
-  // El interés personal nunca desplaza a la diversificación: como mucho, un 20 % del total.
-  const tematico = temas.length > 0 && nivel !== 'conservador' ? Math.round(disponible * 0.2) : 0;
-
-  const alternativas = [
-    { titulo: 'Fondos de renta fija o bonos', detalle: 'La parte estable: se mueve menos y crece más despacio.', monto: estable },
-    {
-      titulo: 'Fondo diversificado de acciones',
-      detalle: 'La parte de crecimiento: reparte el dinero entre muchas empresas. Puede bajar durante años.',
-      monto: crecimiento - tematico,
-    },
-    {
-      titulo: `Fondo temático: ${temas.join(', ')}`,
-      detalle: 'Según tus intereses. Va en una parte pequeña porque depende de un solo sector.',
-      monto: tematico,
-    },
-  ].filter((a) => a.monto > 0);
 
   return {
     decision: 'invertir',
     montoSugerido: disponible,
-    motivo: `Tienes ${$(disponible)} libres, ninguna deuda cara y tu colchón completo. Es buen momento para invertir con un perfil ${nivel}.`,
-    alternativas,
+    motivo: `Tienes ${$(disponible)} libres, ninguna deuda cara y tu colchón completo. Es buen momento para invertir con un perfil ${nivelDeRiesgo(inversor)}.`,
+    alternativas: alternativasDeExcedente(disponible, inversor),
   };
 }
 
@@ -179,7 +211,8 @@ export function recomendar(
     // Con ingresos variables, o sin saberlo, el colchón recomendado es mayor.
     const meses = riesgo?.ingresos === 'estables' ? 3 : 6;
     const metaFondo = meses * (p.gastosFijos + p.gastosVariables + p.cuotasDeuda);
-    return { ...decidir(p, riesgo, moneda, metaFondo, meses), metaFondo };
+    const decidido = decidir(p, riesgo, moneda, metaFondo, meses);
+    return { ...decidido, metaFondo, alternativas: decidido.alternativas.filter((a) => a.monto > 0) };
   };
   const actual = evaluar(presupuesto);
   const sigueIgual =
