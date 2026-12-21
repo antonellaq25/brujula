@@ -25,11 +25,11 @@ test('capturas del manual', async ({ page, request }) => {
 
   await page.goto(`/perfiles/${perfil}/presupuestos/nuevo`);
   await page.getByLabel('Mes', { exact: true }).fill('2026-04');
-  await page.getByLabel('Ingresos').fill('2.400');
+  await page.getByLabel('Ingresos').fill('2.400,50');
   await page.getByRole('button', { name: 'Guardar presupuesto' }).click();
   await expect(page.getByLabel('Ingresos')).toBeFocused();
   await foto('03-error-en-campo');
-  for (const [campo, valor] of [['Ingresos', '2400'], ['Gastos fijos', '1100'], ['Gastos variables', '500'], ['Cuotas de deudas', '0'], ['Ahorro guardado', '5200']] as const) {
+  for (const [campo, valor] of [['Ingresos', '2.400'], ['Gastos fijos', '1100'], ['Gastos variables', '500'], ['Cuotas de deudas', '0'], ['Ahorro guardado', '5200']] as const) {
     await page.getByLabel(campo).fill(valor);
   }
   await foto('04-nuevo-presupuesto');

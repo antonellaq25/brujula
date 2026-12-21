@@ -35,7 +35,7 @@ const TEMAS: Record<Interes, string> = {
 };
 
 export function formatearMonto(monto: number, moneda: Moneda): string {
-  return new Intl.NumberFormat('es', { style: 'currency', currency: moneda, maximumFractionDigits: 0 }).format(monto);
+  return new Intl.NumberFormat('es', { style: 'currency', currency: moneda, maximumFractionDigits: 0, useGrouping: 'always' }).format(monto);
 }
 
 export function calcularDisponible(

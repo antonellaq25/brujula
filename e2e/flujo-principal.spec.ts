@@ -51,7 +51,7 @@ test('flujo principal completo, solo con teclado', async ({ page }) => {
     // Cómo se teclea un mes depende del navegador; el resto del flujo va tecla a tecla.
     await mes.fill('2026-03');
     for (const [campo, valor] of [
-      ['Ingresos', '2.000'], ['Gastos fijos', '1000'], ['Gastos variables', '400'], ['Cuotas de deudas', '100'], ['Ahorro guardado', '5000'],
+      ['Ingresos', '2.000,50'], ['Gastos fijos', '1000'], ['Gastos variables', '400'], ['Cuotas de deudas', '100'], ['Ahorro guardado', '5000'],
     ] as const) {
       await tabHasta(page, page.getByLabel(campo));
       await teclas.type(valor);
@@ -59,9 +59,9 @@ test('flujo principal completo, solo con teclado', async ({ page }) => {
     await teclas.press('Enter');
     const ingresos = page.getByLabel('Ingresos');
     await expect(ingresos).toBeFocused();
-    await expect(ingresos).toHaveAccessibleDescription(/sin puntos ni comas/);
+    await expect(ingresos).toHaveAccessibleDescription(/escribe un número entero/);
     await teclas.press('ControlOrMeta+a');
-    await teclas.type('2000');
+    await teclas.type('2.000');
     await teclas.press('Enter');
     await expect(tarjeta).toContainText('Ahorrar');
     await expect(tarjeta).toContainText('menos de un año');

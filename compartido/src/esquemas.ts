@@ -18,8 +18,8 @@ const MONTO_MAXIMO = 1_000_000_000_000;
 
 const monto = (nombre: string) =>
   z
-    .number({ error: `${nombre}: escribe un número sin puntos ni comas, por ejemplo 1500. Si no hay nada, pon 0.` })
-    .int(`${nombre}: usa un número entero, sin puntos ni decimales.`)
+    .number({ error: `${nombre}: escribe un número entero, por ejemplo 1500. Si no hay nada, pon 0.` })
+    .int(`${nombre}: usa un número entero, sin decimales.`)
     .min(0, `${nombre}: no puede ser negativo.`)
     .max(MONTO_MAXIMO, `${nombre}: el número es demasiado grande.`);
 

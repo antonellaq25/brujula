@@ -47,7 +47,7 @@ main.estrecho { max-width: 38rem; }
 .entrada { font-size: 1.15rem; color: var(--tenue); }
 main section { margin-top: 2rem; }
 
-.navegacion { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 0.6rem 0; border-block: 1px solid var(--linea); }
+.navegacion { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; padding: 0.6rem 0; border-block: 1px solid var(--linea); }
 .navegacion .perfil-actual { font-weight: 700; margin-right: auto; overflow-wrap: anywhere; }
 .navegacion a { padding: 0.2rem 0; }
 .navegacion a[aria-current='page'] { color: var(--tinta); font-weight: 700; text-decoration-thickness: 3px; }
@@ -65,7 +65,7 @@ form { display: grid; gap: 1.35rem; justify-items: start; margin-top: 1.25rem; }
 .campo { border: 0; margin: 0; padding: 0; width: 100%; min-width: 0; }
 .campo label:not(.opcion), .campo legend { display: block; font-weight: 650; padding: 0; margin-bottom: 0.3rem; }
 .campo input:not([type='radio'], [type='checkbox']), .campo select { width: 100%; font: inherit; color: inherit; min-height: 2.9rem; padding: 0.55rem 0.7rem; border: 1px solid var(--borde-campo); border-radius: 8px; background: var(--papel); }
-.campo [aria-invalid='true'] { border: 2px solid var(--error); }
+.campo :is(input, select)[aria-invalid='true'][aria-invalid] { border: 2px solid var(--error); }
 .ayuda { color: var(--tenue); font-size: 0.9rem; margin: 0.3rem 0 0; }
 .error-campo { color: var(--error); font-weight: 600; margin: 0.3rem 0 0; }
 .opciones { display: grid; gap: 0.15rem; margin-top: 0.4rem; }

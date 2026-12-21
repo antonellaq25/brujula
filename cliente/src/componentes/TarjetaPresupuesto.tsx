@@ -19,7 +19,9 @@ export function TarjetaPresupuesto({ evaluado, moneda, cumplido, guardando, alCa
     { clase: 'fijos', texto: 'Gastos fijos', monto: p.gastosFijos },
     { clase: 'variables', texto: 'Gastos variables', monto: p.gastosVariables },
     { clase: 'deudas', texto: 'Deudas', monto: p.cuotasDeuda },
-    { clase: 'libre', texto: r.disponible < 0 ? 'Falta' : 'Libre', monto: r.disponible },
+    r.disponible < 0
+      ? { clase: undefined, texto: 'Falta', monto: r.disponible }
+      : { clase: 'libre', texto: 'Libre', monto: r.disponible },
   ];
 
   return (
@@ -33,7 +35,7 @@ export function TarjetaPresupuesto({ evaluado, moneda, cumplido, guardando, alCa
       </header>
 
       <div className="barra" aria-hidden="true">
-        {partes.map((x) => x.monto > 0 && <span key={x.clase} className={x.clase} style={{ flexGrow: x.monto }} />)}
+        {partes.map((x) => x.monto > 0 && <span key={x.texto} className={x.clase} style={{ flexGrow: x.monto }} />)}
       </div>
       <dl className="partes">
         <div>
@@ -41,7 +43,7 @@ export function TarjetaPresupuesto({ evaluado, moneda, cumplido, guardando, alCa
           <dd>{$(p.ingresos)}</dd>
         </div>
         {partes.map((x) => (
-          <div key={x.clase} className={x.clase}>
+          <div key={x.texto} className={x.clase}>
             <dt>{x.texto}</dt>
             <dd>{$(Math.abs(x.monto))}</dd>
           </div>
