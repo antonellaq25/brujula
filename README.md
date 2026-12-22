@@ -102,6 +102,9 @@ Responde 400 con `El nombre necesita al menos 2 letras.`, el mismo texto que mue
 
 ## Uso de IA
 
-- **Herramienta:** Claude Code, con el modelo Claude Opus 5.5.
+- **Herramienta:** Claude Code, con los modelos Claude Opus 5.5 y 5.6.
 - **Para qué:** a partir de mi idea, mi lista del MVP y los requisitos del reto, escribió el código, las pruebas, este README y el manual. Los commits llevan la línea `Co-Authored-By: Claude`.
-- **Algo que me propuso y corregí:** PENDIENTE. Completar con un caso real antes de entregar.
+- **Algo que me propuso y corregí:** me entregó una primera versión como terminada, con sus pruebas en verde. No la di por buena:
+  - **Buenas prácticas.** Pedí una revisión del código con ese criterio y salieron 10 problemas importantes que las pruebas no veían. Por ejemplo, la app sugería invertir en acciones a quien no había hecho el test de riesgo, y el servidor, que no tiene contraseñas, aceptaba conexiones de toda la red. Pedí corregirlos todos (`c04968f`, `2b20a86` y `5e8de6e`).
+  - **Más pruebas.** Después pedí ampliar las pruebas: las unitarias y de API pasaron de 58 a 121, y las de punta a punta, de 12 a 15 (`dd41faf`, `f5cd962` y `65a4c82`). Para saber si servían, se rompió el código a propósito de 25 maneras, y las unitarias y de API detectaron las 25.
+  - **Qué aprendí.** Que las pruebas pasen no basta si las escribió quien escribió el código: hay que revisar también qué dejan fuera.
