@@ -64,7 +64,7 @@ Si el mes anterior tuvo la misma recomendación y se cumplió, la app dice «man
 | Punto | Código | Demostración |
 | --- | --- | --- |
 | 1. TypeScript estricto, sin `any` ni `@ts-ignore` | [tsconfig.base.json](tsconfig.base.json), [eslint.config.js](eslint.config.js) | `npm run tipos` y `npm run lint`. El lint falla si aparece cualquiera de los dos |
-| 2. Mismo esquema en formulario y API | [esquemas.ts](compartido/src/esquemas.ts), usado en [useFormulario.ts](cliente/src/hooks/useFormulario.ts) y [app.ts](servidor/src/app.ts) | [api.test.ts](servidor/test/api.test.ts) y [nucleo.spec.ts](e2e/nucleo.spec.ts), «punto 2» |
+| 2. Mismo esquema en formulario y API | [esquemas.ts](compartido/src/esquemas.ts), usado en [useFormulario.ts](cliente/src/hooks/useFormulario.ts) y [app.ts](servidor/src/app.ts) | [useFormulario.test.tsx](cliente/src/hooks/useFormulario.test.tsx), [api.test.ts](servidor/test/api.test.ts) y [nucleo.spec.ts](e2e/nucleo.spec.ts), «punto 2» |
 | 3. Cambio optimista con reversión y aviso | [useCambioOptimista.ts](cliente/src/hooks/useCambioOptimista.ts) | [useCambioOptimista.test.ts](cliente/src/hooks/useCambioOptimista.test.ts) y `nucleo.spec.ts`, «punto 3». A mano: ver abajo |
 | 4. Filtros y página en la URL | [Listado.tsx](cliente/src/paginas/Listado.tsx), [filtros.ts](cliente/src/filtros.ts) | `nucleo.spec.ts`, «punto 4» |
 | 5. Descartar respuestas viejas | [useConsulta.ts](cliente/src/hooks/useConsulta.ts) | [useConsulta.test.ts](cliente/src/hooks/useConsulta.test.ts) y `nucleo.spec.ts`, «punto 5» |
