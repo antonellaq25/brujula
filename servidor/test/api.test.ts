@@ -1,5 +1,8 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import request from 'supertest';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import {
   erroresPorCampo,
   esquemaErrorApi,
@@ -7,6 +10,7 @@ import {
   esquemaPerfil,
   esquemaPresupuesto,
   esquemaPresupuestoNuevo,
+  esquemaRiesgo,
 } from '@brujula/compartido';
 import { crearAlmacen } from '../src/almacen.ts';
 import { crearApp } from '../src/app.ts';
@@ -151,4 +155,80 @@ describe('listado', () => {
     await request(app).put(`${base}/riesgo`).send({ ...riesgo, horizonte: 'menos_1' }).expect(200);
     expect((await listar()).items[0]?.recomendacion.decision).toBe('ahorrar');
   });
+});
+
+describe('test de riesgo', () => {
+  it('incompleto o con valores inventados: mismo mensaje que el formulario, y no guarda nada', async () => {
+    const cuerpo = { horizonte: 'nunca', reaccion: 'esperar', intereses: [] };
+    const enCliente = esquemaRiesgo.safeParse(cuerpo);
+    const res = await request(app).put(`${base}/riesgo`).send(cuerpo).expect(400);
+    const { campos } = esquemaErrorApi.parse(res.body);
+    expect(Object.keys(campos)).toEqual(['horizonte', 'experiencia', 'ingresos']);
+    expect(campos).toEqual(enCliente.success ? {} : erroresPorCampo(enCliente.error));
+    expect(esquemaPerfil.parse((await request(app).get(base).expect(200)).body).riesgo).toBeNull();
+  });
+});
+
+describe('lo que no existe da 404 con un mensaje', () => {
+  it.each([
+    ['get', '/api/perfiles/nadie'],
+    ['put', '/api/perfiles/nadie/riesgo'],
+    ['get', '/api/perfiles/nadie/presupuestos'],
+    ['post', '/api/perfiles/nadie/presupuestos'],
+    ['get', '/api/perfiles/nadie/presupuestos/nada'],
+    ['put', '/api/perfiles/nadie/presupuestos/nada'],
+    ['patch', '/api/perfiles/nadie/presupuestos/nada/cumplido'],
+    ['delete', '/api/perfiles/nadie/presupuestos/nada'],
+    ['get', '/api/otra-cosa'],
+  ] as const)('%s %s', async (metodo, ruta) => {
+    // Cuerpo válido: el 404 tiene que venir de que no existe, no de la validación.
+    const res = await request(app)[metodo](ruta).send({ ...valido, cumplido: true }).expect(404);
+    expect(esquemaErrorApi.parse(res.body).mensaje).toMatch(/No encontramos|no existe/);
+  });
+});
+
+it('editar hacia un mes ocupado no cambia ninguno de los dos', async () => {
+  await crear({ nota: 'marzo' });
+  const abril = await crear({ mes: '2026-04', nota: 'abril' });
+  await request(app).put(`${base}/presupuestos/${abril.id}`).send({ ...valido, nota: 'cambiada' }).expect(409);
+  expect((await listar()).items.map((i) => i.presupuesto.nota)).toEqual(['abril', 'marzo']);
+});
+
+it('«Mantente como vienes» aparece al cumplir el mes anterior y desaparece al desmarcarlo', async () => {
+  const febrero = await crear({ mes: '2026-02' });
+  await crear();
+  const sigueIgual = async () => (await listar()).items[0]?.recomendacion.sigueIgual;
+  const marcar = (cumplido: boolean) =>
+    request(app).patch(`${base}/presupuestos/${febrero.id}/cumplido`).send({ cumplido }).expect(200);
+  expect(await sigueIgual()).toBe(false);
+  await marcar(true);
+  expect(await sigueIgual()).toBe(true);
+  await marcar(false);
+  expect(await sigueIgual()).toBe(false);
+});
+
+it('marcar como cumplido exige un sí o un no', async () => {
+  const { id } = await crear();
+  await request(app).patch(`${base}/presupuestos/${id}/cumplido`).send({ cumplido: 'sí' }).expect(400);
+  expect((await listar('?estado=cumplido')).total).toBe(0);
+});
+
+it('con los fallos simulados apagados, la cabecera no hace nada', async () => {
+  app = crearApp({ almacen: crearAlmacen(':memory:') });
+  const res = await request(app).post('/api/perfiles').send({ nombre: 'Familia', moneda: 'USD' }).expect(201);
+  base = `/api/perfiles/${esquemaPerfil.parse(res.body).id}`;
+  const { id } = await crear();
+  await request(app).patch(`${base}/presupuestos/${id}/cumplido`).set('x-simular-fallo', '1').send({ cumplido: true }).expect(200);
+});
+
+it('un enlace compartido abre la app, pero una ruta mala de la API sigue dando JSON', async () => {
+  const estaticos = mkdtempSync(join(tmpdir(), 'brujula-'));
+  onTestFinished(() => {
+    rmSync(estaticos, { recursive: true });
+  });
+  writeFileSync(join(estaticos, 'index.html'), '<title>Brújula</title>');
+  app = crearApp({ almacen: crearAlmacen(':memory:'), estaticos });
+  const pagina = await request(app).get('/perfiles/abc?decision=ahorrar&pagina=2').expect(200);
+  expect(pagina.text).toContain('Brújula');
+  await request(app).get('/api/nada').expect(404).expect('content-type', /json/);
 });
